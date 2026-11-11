@@ -1,0 +1,67 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: miniRAG
+
+  # Database configuration
+  datasource:
+    url: jdbc:postgresql://localhost:5432/minirag_db
+    username: minirag_user
+    password: minirag_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000     # ms, pool se connection milne ka max wait
+      idle-timeout: 600000          # idle connection kitni der baad close
+      max-lifetime: 1800000         # connection ki max umar (DB timeout se kam rakho)
+      leak-detection-threshold: 20000  # connection wapas na aaye to warning log
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: false
+    show-sql: false
+
+  # Redis Configuration
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      timeout: 2000ms
+
+  # Spring AI Configuration (Gemini via OpenAI-compatible endpoint)
+  ai:
+    openai:
+      api-key: ${GEMINI_API_KEY}
+      base-url: https://generativelanguage.googleapis.com/v1beta/openai
+      chat:
+        options:
+          model: gemini-1.5-flash
+          temperature: 0.7
+      embedding:
+        options:
+          model: text-embedding-004
+
+    # PgVector Configuration
+    vectorstore:
+      pgvector:
+        index-type: HNSW
+        distance-type: COSINE_DISTANCE
+        dimensions: 768
+        initialize-schema: true
+
+# Monitoring endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
